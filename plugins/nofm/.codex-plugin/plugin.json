@@ -1,0 +1,21 @@
+{
+    "name":  "nofm",
+    "version":  "0.1.0",
+    "description":  "Self-hosted Safe approvals: AI proposes, owners sign in their wallets.",
+    "author":  {
+                   "name":  "nofm contributors"
+               },
+    "skills":  "./skills/",
+    "interface":  {
+                      "displayName":  "nofm",
+                      "shortDescription":  "Propose Safe n-of-m transactions.",
+                      "longDescription":  "Connect Codex to your own restricted nofm MCP and review Safe transactions with external wallets.",
+                      "developerName":  "nofm contributors",
+                      "category":  "Productivity",
+                      "capabilities":  [
+
+                                       ],
+                      "defaultPrompt":  "Help me use Nofm."
+                  },
+    "mcpServers":  "./.mcp.json"
+}

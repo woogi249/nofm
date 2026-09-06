@@ -1,0 +1,66 @@
+name: verify
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run check
+      - run: npm audit --audit-level=low
+      - run: npm run scan:privacy
+      - run: npm run package:release
+      - name: Candidate content privacy scan
+        run: node scripts/privacy-scan.mjs release/nofm-0.1.0
+  secret-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install checksum-verified scanners
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/nofm-scanners/gitleaks" "$RUNNER_TEMP/nofm-scanners/trufflehog"
+          cd "$RUNNER_TEMP/nofm-scanners/gitleaks"
+          curl -fsSLO https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          curl -fsSLO https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_checksums.txt
+          grep 'gitleaks_8.30.1_linux_x64.tar.gz$' gitleaks_8.30.1_checksums.txt | sha256sum -c -
+          tar -xzf gitleaks_8.30.1_linux_x64.tar.gz
+          cd "$RUNNER_TEMP/nofm-scanners/trufflehog"
+          curl -fsSLO https://github.com/trufflesecurity/trufflehog/releases/download/v3.97.4/trufflehog_3.97.4_linux_amd64.tar.gz
+          curl -fsSLO https://github.com/trufflesecurity/trufflehog/releases/download/v3.97.4/trufflehog_3.97.4_checksums.txt
+          grep 'trufflehog_3.97.4_linux_amd64.tar.gz$' trufflehog_3.97.4_checksums.txt | sha256sum -c -
+          tar -xzf trufflehog_3.97.4_linux_amd64.tar.gz
+      - name: Scan entire Git history without credential verification
+        shell: bash
+        run: |
+          "$RUNNER_TEMP/nofm-scanners/gitleaks/gitleaks" git . --redact --no-banner
+          "$RUNNER_TEMP/nofm-scanners/trufflehog/trufflehog" git "file://$GITHUB_WORKSPACE" --no-verification --no-update --fail --json > "$RUNNER_TEMP/trufflehog-results.jsonl"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: npm run package:release
+      - name: Scan generated candidate as well as source history
+        shell: bash
+        run: |
+          "$RUNNER_TEMP/nofm-scanners/gitleaks/gitleaks" dir release/nofm-0.1.0 --redact --no-banner
+          "$RUNNER_TEMP/nofm-scanners/trufflehog/trufflehog" filesystem release/nofm-0.1.0 --no-verification --no-update --fail --json > "$RUNNER_TEMP/trufflehog-artifact.jsonl"

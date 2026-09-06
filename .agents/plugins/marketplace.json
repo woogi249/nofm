@@ -1,0 +1,20 @@
+{
+  "name": "nofm",
+  "interface": {
+    "displayName": "Nofm"
+  },
+  "plugins": [
+    {
+      "name": "nofm",
+      "source": {
+        "source": "local",
+        "path": "./plugins/nofm"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+# Release file inventory
+
+Only these files and generated SHA256SUMS enter the candidate ZIP. No operator configuration, database, raw signatures or Git history is included.
+
+- .agents/plugins/marketplace.json
+- .github/CODEOWNERS
+- .github/workflows/ci.yml
+- .gitignore
+- LICENSE
+- README.ko.md
+- README.md
+- SECURITY.md
+- THIRD_PARTY_NOTICES.md
+- docs/PRIVACY.md
+- docs/RECOVERY.md
+- docs/RELEASE_FILES.md
+- docs/RISK.md
+- docs/SECURITY_MODEL.md
+- docs/SECURITY_REVIEW.md
+- docs/VERIFICATION.md
+- package-lock.json
+- package.json
+- plugins/nofm/.codex-plugin/plugin.json
+- plugins/nofm/.mcp.json
+- plugins/nofm/skills/nofm/SKILL.md
+- public/app.js
+- public/index.html
+- public/style.css
+- scripts/notices.mjs
+- scripts/package.mjs
+- scripts/privacy-scan.mjs
+- scripts/scan.ps1
+- src/chain.ts
+- src/cli.ts
+- src/model.ts
+- src/policy.ts
+- src/server.ts
+- src/service.ts
+- src/store.ts
+- src/telegram.ts
+- test/chain.test.ts
+- test/core.test.ts
+- test/package.test.ts
+- tsconfig.json
+- web/app.ts
