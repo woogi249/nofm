@@ -7,3 +7,4 @@ public/app.js
 config.json
 coverage/
 *.log
+.omc/
